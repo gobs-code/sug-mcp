@@ -1,0 +1,26 @@
+{
+  "name": "sug-mcp",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "bin": {
+    "sug-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "verify": "node ./scripts/verify-e2e.mjs",
+    "start": "node ./dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.26.0",
+    "typescript": "^5.9.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "prettier": "^3.10.3"
+  }
+}
