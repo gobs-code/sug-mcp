@@ -36,7 +36,7 @@
 
 ## “痕迹协作”是什么意思
 
-**Stigmergy（痕迹协作）**指的是：参与者通过改变共享环境，给后来的参与者留下可继续行动的线索，而不必始终直接对话。
+**Stigmergy**（**痕迹协作**）指的是：参与者通过改变共享环境，给后来的参与者留下可继续行动的线索，而不必始终直接对话。
 
 在这个项目里，共享环境就是代码认知图。例如：
 
@@ -131,10 +131,14 @@ flowchart TD
 需要 Node >= 22.5.0（内置 `node:sqlite`）；本次验证使用 Node 22.24.0，SQLite 的实验性提示只出现在 stderr。
 
 ```sh
+git clone https://github.com/gobs-code/sug-mcp.git
+cd sug-mcp
 npm ci
 npm run build
 npm run verify
 ```
+
+如果已克隆本项目，进入项目目录后从 `npm ci` 开始即可。
 
 `verify` 在 `/tmp/sug-e2e-*` 隔离仓运行，结束自动清理；覆盖全量/增量、非法证据、互补痕迹、新会话预算检索、STALE 调用者级联、复核/替代/推翻与真实 MCP stdio。另检验整批回滚、同名函数唯一绑定/解绑、冲突排序和失败请求后进程继续工作。
 
@@ -173,13 +177,15 @@ npm run verify
 
 ## 五个工具
 
-| 工具                         | 主要参数                                                            | 行为                                                                                  |
-| ---------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `sug_sync_repo`              | `repo_path?`                                                        | 哈希所有可扫描文件，仅重解析新增/变化文件，返回 Merkle root 和增量计数                |
-| `sug_get_context`            | `query`, `entry_symbols?`, `max_tokens?`                            | 词法/符号关联召回，状态、触发类型、置信度与半衰期排序，密度贪心装包                   |
-| `sug_record_trace_batch`     | `traces`, `agent_id`, `anchor_commit?`                              | 单事务留痕；任意一项失败则整批回滚                                                    |
-| `sug_verify_or_refute_trace` | `trace_id`, `verdict`, `evidence`, `agent_id`, `replacement_trace?` | `confirm` 加 0.15 并激活；`refute` 推翻；`supersede` 原子创建新痕迹、推翻旧痕迹并关联 |
-| `sug_suggest_next`           | `focus_symbol?`, `limit?`                                           | 冲突 > 失效 > ACTIVE 未闭环盲区                                                       |
+| 工具                         | 用途                             | 主要参数（均支持 `repo_path?`）                                     |
+| ---------------------------- | -------------------------------- | ------------------------------------------------------------------- |
+| `sug_sync_repo`              | 同步代码事实，标记受影响的旧痕迹 | 无必填参数                                                          |
+| `sug_get_context`            | 在预算内检索符号和历史理解       | `query`、`entry_symbols?`、`max_tokens?`                            |
+| `sug_record_trace_batch`     | 原子保存一批带证据的痕迹         | `traces`、`agent_id`、`anchor_commit?`                              |
+| `sug_verify_or_refute_trace` | 确认、推翻或替代已有痕迹         | `trace_id`、`verdict`、`evidence`、`agent_id`、`replacement_trace?` |
+| `sug_suggest_next`           | 找出优先复核的事项               | `focus_symbol?`、`limit?`                                           |
+
+参数名末尾的 `?` 表示可选。批量留痕中任意一项失败，整批回滚；替代痕迹时需通过 `replacement_trace` 提供新记录。
 
 `entry_symbols` 和 `focus_symbol` 接受精确符号 ID 或名称。`max_tokens` 默认 4000，MCP 参数范围 100–1,000,000；预算不足以放入一条完整痕迹时，返回空数组。`limit` 默认 10，范围 1–100。MCP 返回文本内容中的 JSON；错误使用 `isError: true`，不会终止服务。
 
